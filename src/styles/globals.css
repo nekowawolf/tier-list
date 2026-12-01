@@ -4,12 +4,14 @@
 :root {
   color-scheme: dark;
   --body-color: #111827;
-  --fill-color: #f3f4f6;
-  --card-color: #1a2436;
-  --card-color2: #161e2e;
+  --fill-color: #f9fafb;
+  --card-color: #1a2540;
+  --card-color2: #161e34d7;
   --navbar-color: #1f2937;
-  --border-color: #30405a;
-  --muted-color: #9ba9bf;
+  --border-color: #3d4f6f;
+  --muted-color: #9ca3af;
+  --text-secondary: #d1d5db;
+  --hover-bg: rgba(255, 255, 255, 0.05);
   --board-color: #20201f;
   --control-color: #141413;
   --border-divider: rgba(255, 255, 255, 0.1);
@@ -21,10 +23,12 @@
   --body-color: #f3f4f6;
   --fill-color: #111827;
   --card-color: #ffffff;
-  --card-color2: #f8fafc;
+  --card-color2: rgba(17, 21, 40, 0.05);
   --navbar-color: #fbfcfe;
-  --border-color: #dce2eb;
-  --muted-color: #64748b;
+  --border-color: #959090;
+  --muted-color: #9ca3af;
+  --text-secondary: #6b7280;
+  --hover-bg: #f9fafb;
   --board-color: #f1f3f5;
   --control-color: #e6e9ee;
   --border-divider: rgba(0, 0, 0, 0.1);
@@ -38,7 +42,9 @@
   --color-surface-soft: var(--card-color2);
   --color-navbar: var(--navbar-color);
   --color-line: var(--border-color);
+  --color-divider: var(--border-divider);
   --color-muted: var(--muted-color);
+  --color-secondary: var(--text-secondary);
   --color-board: var(--board-color);
   --color-controls: var(--control-color);
   --font-sans: var(--font-inter), Arial, Helvetica, sans-serif;

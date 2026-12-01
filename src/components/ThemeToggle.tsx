@@ -5,9 +5,9 @@ import { toggleDarkMode } from "@/utils/darkmode";
 
 export default function ThemeToggle() {
   return (
-    <button type="button" onClick={toggleDarkMode} aria-label="Toggle color theme" title="Toggle color theme" className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surface transition-colors hover:border-blue-500/60 hover:bg-foreground/5">
+    <button type="button" onClick={toggleDarkMode} aria-label="Toggle color theme" title="Toggle color theme" className="flex shrink-0 items-center justify-center rounded-lg border border-divider bg-surface p-2 transition-colors duration-200 hover:bg-[var(--hover-bg)]">
       <FiSun size={18} aria-hidden="true" className="text-amber-400 light:hidden" />
-      <FiMoon size={18} aria-hidden="true" className="hidden text-blue-600 light:block" />
+      <FiMoon size={18} aria-hidden="true" className="hidden text-indigo-400 light:block" />
     </button>
   );
 }

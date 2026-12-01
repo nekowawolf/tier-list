@@ -18,7 +18,7 @@ export default function Home() {
           </div>
           <div className="space-y-4">
             <h1 id="intro-title" className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">Everything has a tier.<br className="hidden sm:block" /> <span className="text-blue-600">Make it yours</span></h1>
-            <p className="max-w-2xl text-base leading-relaxed text-muted sm:text-lg">Import images, customize tier labels and colors, and arrange your rankings. Export your tier list as a PNG, with all editing handled in your browser.</p>
+            <p className="max-w-2xl text-base leading-relaxed text-secondary sm:text-lg">Import images, customize tier labels and colors, and arrange your rankings. Export your tier list as a PNG, with all editing handled in your browser.</p>
           </div>
         </section>
         <TierListEditor />

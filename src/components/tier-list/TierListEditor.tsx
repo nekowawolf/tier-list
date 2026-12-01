@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type DragEvent } from "react";
-import { FiArrowDown, FiArrowUp, FiCheck, FiChevronDown, FiChevronUp, FiDownload, FiGrid, FiHelpCircle, FiImage, FiInfo, FiLink, FiLoader, FiPlus, FiRotateCcw, FiRotateCw, FiSettings, FiShield, FiSliders, FiTrash2, FiUpload } from "react-icons/fi";
+import { FiArrowDown, FiArrowUp, FiCheck, FiChevronDown, FiChevronUp, FiDownload, FiGrid, FiHelpCircle, FiImage, FiInfo, FiLoader, FiPlus, FiRotateCcw, FiRotateCw, FiSettings, FiShield, FiSliders, FiTrash2, FiUpload } from "react-icons/fi";
 import { toast } from "sonner";
 import Button from "@/components/ui/Button";
 import Dropdown from "@/components/ui/Dropdown";
@@ -10,7 +10,6 @@ import Modal from "@/components/ui/Modal";
 import ImageSettings from "@/components/tier-list/ImageSettings";
 import TierSettings from "@/components/tier-list/TierSettings";
 import BoardTitle from "@/components/tier-list/BoardTitle";
-import ImageUrlImport from "@/components/tier-list/ImageUrlImport";
 import { createBoard, IMAGE_ACCEPT, MAX_IMAGES, MAX_TIERS, nextTierLabel, TIER_COLORS } from "@/constants/tiers";
 import { useTierBoard } from "@/hooks/useTierBoard";
 import { useImageDrag } from "@/hooks/useImageDrag";
@@ -30,7 +29,6 @@ export default function TierListEditor() {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [showHelp, setShowHelp] = useState(false);
   const [showReset, setShowReset] = useState(false);
-  const [showUrlImport, setShowUrlImport] = useState(false);
   const move = useCallback((id: string, target: DropTarget) => update((current) => moveImage(current, id, target)), [update]);
   const { drag, target, tileEvents } = useImageDrag(move);
   const images = new Map(board.images.map((image) => [image.id, image]));
@@ -75,7 +73,7 @@ export default function TierListEditor() {
     setImporting(false);
   }, [ready, board.images.length, update]);
 
-  async function importUrl(url: string): Promise<string | null> {
+  const importUrl = useCallback(async (url: string): Promise<string | null> => {
     if (importLock.current || !ready) return "Please wait for the current operation to finish.";
     if (board.images.length >= MAX_IMAGES) return `This board has reached its ${MAX_IMAGES}-image limit. Remove an image to add another.`;
     importLock.current = true;
@@ -91,13 +89,18 @@ export default function TierListEditor() {
       importLock.current = false;
       setImporting(false);
     }
-  }
+  }, [ready, board.images.length, update]);
 
   useEffect(() => {
     const paste = (event: ClipboardEvent) => {
       if (document.querySelector("dialog[open]") || (event.target instanceof HTMLElement && event.target.closest("input, textarea, [contenteditable]"))) return;
       const files = Array.from(event.clipboardData?.files ?? []);
-      if (files.length) { event.preventDefault(); void importFiles(files); }
+      if (files.length) { event.preventDefault(); void importFiles(files); return; }
+      const url = event.clipboardData?.getData("text/plain").trim() ?? "";
+      if (/^https?:\/\/\S+$/i.test(url)) {
+        event.preventDefault();
+        void importUrl(url).then((error) => { if (error) toast.error(error); });
+      }
     };
     const shortcut = (event: KeyboardEvent) => {
       if (!ready || importing || document.querySelector("dialog[open]") || (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable], [role='listbox'], [aria-haspopup='listbox']"))) return;
@@ -109,7 +112,7 @@ export default function TierListEditor() {
     window.addEventListener("paste", paste);
     window.addEventListener("keydown", shortcut);
     return () => { window.removeEventListener("paste", paste); window.removeEventListener("keydown", shortcut); };
-  }, [importFiles, importing, ready, undo, redo]);
+  }, [importFiles, importUrl, importing, ready, undo, redo]);
 
   function handleFileDrop(event: DragEvent<HTMLElement>) {
     event.preventDefault();
@@ -208,7 +211,7 @@ export default function TierListEditor() {
       <input ref={fileInput} type="file" accept={IMAGE_ACCEPT} multiple className="hidden" aria-label="Import image files" onChange={(event) => { void importFiles(Array.from(event.target.files ?? [])); event.target.value = ""; }} />
       <fieldset disabled={!ready || importing} className="min-w-0">
         <legend className="sr-only">Create and customize your tier list</legend>
-        <div className={`overflow-hidden rounded-2xl border bg-surface shadow-sm transition-colors ${fileHover ? "border-blue-400 ring-4 ring-blue-400/10" : "border-line"}`}>
+        <div className={`overflow-hidden rounded-2xl border bg-surface shadow-sm transition-colors ${fileHover ? "border-blue-400 ring-4 ring-blue-400/10" : "border-[var(--border-divider)]"}`}>
           <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-5 sm:py-5">
             <div className="flex min-w-0 items-center gap-3">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-soft text-muted"><FiGrid size={16} /></span>
@@ -270,9 +273,9 @@ export default function TierListEditor() {
           </div>
         </div>
 
-        <div className="mt-6 overflow-hidden rounded-2xl border border-line bg-surface">
+        <div className="mt-6 overflow-hidden rounded-2xl border border-[var(--border-divider)] bg-surface">
           <div className="flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
-            <div className="flex items-center gap-2.5"><FiImage size={16} className="text-muted" /><h2 className="text-sm font-semibold">Unranked images</h2><span className="rounded-md border border-line bg-surface-soft px-1.5 py-0.5 text-[10px] tabular-nums text-muted">{board.unranked.length}</span></div>
+            <div className="flex items-center gap-2.5"><FiImage size={16} className="text-muted" /><h2 className="text-sm font-semibold">Unranked images</h2><span className="inline-flex shrink-0 items-center rounded-md border border-line bg-surface-soft px-1.5 py-0.5 text-[10px] tabular-nums text-muted"><span className="relative top-px">{board.unranked.length}</span></span></div>
             <span className="hidden text-[11px] text-muted sm:inline">Images not yet assigned to a tier</span>
           </div>
           <div className="px-4 pb-4 sm:px-5 sm:pb-5">
@@ -286,7 +289,7 @@ export default function TierListEditor() {
                 </button>}
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-[10px] text-muted">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2"><span>{importing ? "Processing images…" : "Paste images from your clipboard or import a direct link."}</span><Button onClick={() => setShowUrlImport(true)} disabled={board.images.length >= MAX_IMAGES}><FiLink size={14} />Import from URL</Button></div>
+              <span>{importing ? "Processing images…" : "Paste images from your clipboard"}</span>
               <span>{board.images.length} / {MAX_IMAGES} images</span>
             </div>
           </div>
@@ -294,12 +297,11 @@ export default function TierListEditor() {
       </fieldset>
 
       <div className="mt-7 grid gap-5 px-1 sm:grid-cols-3 sm:gap-8">
-        {[{ icon: FiUpload, title: "Import images", text: "Add files from your device, drag or paste images, or import a direct image or CDN link." }, { icon: FiSliders, title: "Customize tiers", text: "Edit labels, choose colors, and reorder tiers to suit your ranking criteria." }, { icon: FiShield, title: "Private by default", text: "Images are processed and saved in your browser. Importing a URL contacts the image host; no images are uploaded to our servers." }].map(({ icon: Icon, title, text }) => <div key={title} className="flex gap-3"><Icon className="mt-0.5 shrink-0 text-muted/70" size={16} /><div><h3 className="text-xs font-medium">{title}</h3><p className="mt-1.5 text-[11px] leading-5 text-muted">{text}</p></div></div>)}
+        {[{ icon: FiUpload, title: "Import images", text: "Add files from your device, drag or paste images, or paste a direct image or CDN link." }, { icon: FiSliders, title: "Customize tiers", text: "Edit labels, choose colors, and reorder tiers to suit your ranking criteria." }, { icon: FiShield, title: "Private by default", text: "Images are processed and saved in your browser. Importing a URL contacts the image host; no images are uploaded to our servers." }].map(({ icon: Icon, title, text }) => <div key={title} className="flex gap-3"><Icon className="mt-0.5 shrink-0 text-muted/70" size={16} /><div><h3 className="text-xs font-medium">{title}</h3><p className="mt-1.5 text-[11px] leading-5 text-muted">{text}</p></div></div>)}
       </div>
 
       {(editingTier === "new" || activeTier) && <TierSettings key={editingTier} tier={activeTier ?? { label: nextTierLabel(board.tiers.map((tier) => tier.label)), color: TIER_COLORS[board.tiers.length % TIER_COLORS.length] }} isNew={editingTier === "new"} canDelete={board.tiers.length > 1} hasImages={!!activeTier?.imageIds.length} onSave={saveTier} onClear={() => clearTier(false)} onDelete={() => clearTier(true)} onClose={() => setEditingTier(null)} />}
       {activeImage && <ImageSettings key={activeImage.id} image={activeImage} tiers={board.tiers} containerId={board.tiers.find((tier) => tier.imageIds.includes(activeImage.id))?.id ?? "unranked"} onClose={() => setSelectedImage(null)} onMove={(containerId) => { move(activeImage.id, { containerId }); setSelectedImage(null); }} onDelete={() => { update((current) => removeImage(current, activeImage.id)); setSelectedImage(null); toast.success(`Deleted "${activeImage.name}". Use Undo to restore.`); }} />}
-      {showUrlImport && <ImageUrlImport onImport={importUrl} onClose={() => setShowUrlImport(false)} />}
       {showReset && <Modal title="Reset board" description="Choose what to reset. Both actions can be undone." onClose={() => setShowReset(false)}>
         <div className="space-y-3">
           <button className="w-full rounded-xl border border-line bg-surface-soft p-4 text-left hover:border-blue-400/60" onClick={() => {
@@ -316,7 +318,7 @@ export default function TierListEditor() {
       </Modal>}
       {showHelp && <Modal title="How to use Tier List" description="Import images, organize your rankings, and export the finished board." onClose={() => setShowHelp(false)}>
         <div className="space-y-5 text-xs leading-6 text-muted">
-          <p><strong className="text-foreground">1. Import images.</strong> Import multiple files, drop them on the board, paste from your clipboard, or select Import from URL to add a direct image or CDN link. The image host must allow browser downloads. Images are center-cropped to a square. Animated images become a still frame.</p>
+          <p><strong className="text-foreground">1. Import images.</strong> Import multiple files, drop them on the board, or paste images or a direct image or CDN link from your clipboard. The image host must allow browser downloads. Images are center-cropped to a square. Animated images become a still frame.</p>
           <p><strong className="text-foreground">2. Arrange rankings.</strong> Drag images into a tier or between other images to reorder them. Mouse and touch are supported. Select an image to open a keyboard-accessible move menu.</p>
           <p><strong className="text-foreground">3. Customize tiers.</strong> Select a tier label or the settings icon <FiSettings aria-hidden="true" className="inline-block align-middle" /> to edit its name or color. Use the arrow controls <FiArrowUp aria-hidden="true" className="inline-block align-middle" /> / <FiArrowDown aria-hidden="true" className="inline-block align-middle" /> to reorder tiers. Choose a preset color, use the color wheel, or enter a HEX value.</p>
           <p><strong className="text-foreground">4. Export the board.</strong> Download your ranked board as a PNG. Unranked images and editor controls are not included.</p>
